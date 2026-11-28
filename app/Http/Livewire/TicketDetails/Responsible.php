@@ -65,6 +65,14 @@ class Responsible extends Component implements HasForms
      */
     public function save(): void
     {
+        abort_unless(
+            auth()->user()->can('Update all tickets')
+            || (
+                auth()->user()->can('Update own tickets')
+                && in_array(auth()->user()->id, [$this->ticket->owner_id, $this->ticket->responsible_id])
+            ),
+            403
+        );
         $data = $this->form->getState();
         $before = $this->ticket->responsible?->name ?? '-';
         $this->ticket->responsible_id = $data['responsible_id'];
