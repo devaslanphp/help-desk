@@ -65,6 +65,14 @@ class Priority extends Component implements HasForms
      */
     public function save(): void
     {
+        abort_unless(
+            auth()->user()->can('Update all tickets')
+            || (
+                auth()->user()->can('Update own tickets')
+                && in_array(auth()->user()->id, [$this->ticket->owner_id, $this->ticket->responsible_id])
+            ),
+            403
+        );
         $data = $this->form->getState();
         $before = __(config('system.priorities.' . $this->ticket->priority . '.title')) ?? '-';
         $this->ticket->priority = $data['priority'];
